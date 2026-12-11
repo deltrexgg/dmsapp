@@ -1,0 +1,44 @@
+name: Build Android APK
+
+# Runs on every push to main, and lets you trigger it by hand from the
+# Actions tab (the "Run workflow" button).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Set up Java (needed by the Android build)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate the android/ folder
+        # android/ isn't committed, so create it here. This only adds
+        # missing files; it won't touch the code in lib/.
+        run: flutter create . --platforms=android --project-name dmsapp --org com.deltrexgg
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Build the debug APK
+        run: flutter build apk --debug
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dmsapp-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
