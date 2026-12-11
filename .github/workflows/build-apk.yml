@@ -19,11 +19,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle # cache ~/.gradle so re-runs don't re-download plugins
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true # cache the Flutter SDK
 
       - name: Generate the android/ folder
         # android/ isn't committed, so create it here. This only adds
@@ -33,8 +35,26 @@ jobs:
       - name: Get packages
         run: flutter pub get
 
-      - name: Build the debug APK
-        run: flutter build apk --debug
+      - name: Build the debug APK (retry on flaky downloads)
+        # GitHub's shared runners sometimes get "429 Too Many Requests" from
+        # Maven Central / plugins.gradle.org while fetching Gradle plugins.
+        # That's transient, so retry a few times with increasing backoff.
+        run: |
+          set +e
+          for attempt in 1 2 3 4 5; do
+            echo "== Build attempt $attempt =="
+            flutter build apk --debug
+            status=$?
+            if [ $status -eq 0 ]; then
+              echo "Build succeeded on attempt $attempt."
+              exit 0
+            fi
+            wait=$((attempt * 30))
+            echo "Attempt $attempt failed (exit $status). Waiting ${wait}s before retry..."
+            sleep $wait
+          done
+          echo "All build attempts failed."
+          exit 1
 
       - name: Upload the APK
         uses: actions/upload-artifact@v4
