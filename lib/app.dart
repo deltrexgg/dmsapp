@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'routes.dart';
+import 'theme/app_theme.dart';
 
 class DmsApp extends StatelessWidget {
   const DmsApp({super.key});
@@ -8,12 +9,9 @@ class DmsApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'DMS Demo',
+      title: 'DMS',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light(),
       initialRoute: Routes.splash,
       routes: Routes.table,
     );

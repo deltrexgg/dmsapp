@@ -1,5 +1,5 @@
 name: dmsapp
-description: Clickable demo (prototype) of the DMS app. Screens only, no real logic.
+description: Clickable demo of the DMS delivery-rider app. Screens and navigation only, no backend.
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Opens the device's Google Maps / browser for directions.
+  url_launcher: ^6.3.0
 
 dev_dependencies:
   flutter_test:
