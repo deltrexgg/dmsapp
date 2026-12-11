@@ -91,8 +91,8 @@ class ProfileScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: _MiniCard(
-                  value: '${DemoData.totalOrders}',
-                  label: 'Orders today',
+                  value: '${DemoData.totalLitres.toStringAsFixed(0)} L',
+                  label: 'Oil today',
                 ),
               ),
               const SizedBox(width: 10),
@@ -118,7 +118,7 @@ class ProfileScreen extends StatelessWidget {
             value: DemoData.riderLocation,
           ),
           _InfoTile(
-            icon: Icons.two_wheeler_rounded,
+            icon: Icons.local_shipping_outlined,
             label: 'Vehicle',
             value: DemoData.riderVehicle,
           ),

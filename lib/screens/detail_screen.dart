@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/demo_data.dart';
 import '../models/restaurant.dart';
 import '../services/maps_launcher.dart';
 import '../theme/app_theme.dart';
@@ -30,17 +31,20 @@ class DetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = restaurant;
+    final topPad = MediaQuery.of(context).padding.top;
 
     return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Stack(
+      body: SingleChildScrollView(
+        padding: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Map header with back button + status pill on top of it.
+            Stack(
               children: [
-                const RouteMap(height: 260),
-                // Back button + status, over the map.
+                const RouteMap(height: 220),
                 Positioned(
-                  top: MediaQuery.of(context).padding.top + 8,
+                  top: topPad + 8,
                   left: 12,
                   right: 12,
                   child: Row(
@@ -63,76 +67,82 @@ class DetailScreen extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-          SliverToBoxAdapter(
-            child: Transform.translate(
-              offset: const Offset(0, -22),
+
+            // Content sheet, pulled up slightly so its rounded top overlaps
+            // the map. It paints after the map, so it sits cleanly on top.
+            Transform.translate(
+              offset: const Offset(0, -20),
               child: Container(
                 decoration: const BoxDecoration(
                   color: AppColors.paper,
                   borderRadius:
                       BorderRadius.vertical(top: Radius.circular(24)),
                 ),
-                padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 54,
-                          height: 54,
-                          decoration: BoxDecoration(
-                            color: r.brandColor.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            r.initials,
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                              color: r.brandColor,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                r.name,
-                                style: const TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.4,
-                                  color: AppColors.ink,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                r.area,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: AppColors.muted,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-
-                    // Address
+                    // Name card — always on white, so it's clearly readable.
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: AppColors.card,
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(18),
                         border: Border.all(color: AppColors.line),
                       ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(
+                              color: r.brandColor.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              r.initials,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: r.brandColor,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  r.name,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: -0.3,
+                                    color: AppColors.ink,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  r.area,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: AppColors.muted,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Address
+                    _Card(
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -159,17 +169,17 @@ class DetailScreen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: _Fact(
-                            icon: Icons.inventory_2_outlined,
-                            value: '${r.orders}',
-                            label: 'Orders',
+                            icon: Icons.water_drop_outlined,
+                            value: r.litresLabel,
+                            label: 'Used oil',
                           ),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: _Fact(
-                            icon: Icons.route_rounded,
-                            value: '${r.distanceKm.toStringAsFixed(1)} km',
-                            label: 'Distance',
+                            icon: Icons.inventory_2_outlined,
+                            value: '${r.containers}',
+                            label: 'Cans',
                           ),
                         ),
                         const SizedBox(width: 10),
@@ -197,7 +207,8 @@ class DetailScreen extends StatelessWidget {
                       onPressed: () {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Demo only — pickup not changed.'),
+                            content:
+                                Text('Demo only — collection not changed.'),
                           ),
                         );
                       },
@@ -219,7 +230,7 @@ class DetailScreen extends StatelessWidget {
                     const SizedBox(height: 26),
 
                     const Text(
-                      'Order summary',
+                      'Collection details',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
@@ -227,32 +238,33 @@ class DetailScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.card,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.line),
-                      ),
+                    _Card(
+                      padding: EdgeInsets.zero,
                       child: Column(
                         children: [
-                          for (int i = 0; i < r.items.length; i++) ...[
-                            if (i > 0)
-                              const Divider(
-                                  height: 1, color: AppColors.line),
-                            ListTile(
-                              dense: true,
-                              leading: const Icon(Icons.lunch_dining_outlined,
-                                  color: AppColors.muted, size: 20),
-                              title: Text(
-                                r.items[i],
-                                style: const TextStyle(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.ink,
-                                ),
-                              ),
-                            ),
-                          ],
+                          _DetailRow(
+                            icon: Icons.water_drop_outlined,
+                            label: 'Volume',
+                            value: r.litresLabel,
+                          ),
+                          const Divider(height: 1, color: AppColors.line),
+                          _DetailRow(
+                            icon: Icons.inventory_2_outlined,
+                            label: 'Containers',
+                            value: '${r.containers} jerricans',
+                          ),
+                          const Divider(height: 1, color: AppColors.line),
+                          _DetailRow(
+                            icon: Icons.opacity,
+                            label: 'Oil type',
+                            value: r.oilType,
+                          ),
+                          const Divider(height: 1, color: AppColors.line),
+                          _DetailRow(
+                            icon: Icons.factory,
+                            label: 'Drop-off',
+                            value: DemoData.dropOff,
+                          ),
                         ],
                       ),
                     ),
@@ -260,9 +272,30 @@ class DetailScreen extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+}
+
+class _Card extends StatelessWidget {
+  const _Card({required this.child, this.padding = const EdgeInsets.all(14)});
+
+  final Widget child;
+  final EdgeInsets padding;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: child,
     );
   }
 }
@@ -323,6 +356,50 @@ class _Fact extends StatelessWidget {
           Text(
             label,
             style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      child: Row(
+        children: [
+          Icon(icon, size: 19, color: AppColors.muted),
+          const SizedBox(width: 12),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              color: AppColors.muted,
+            ),
+          ),
+          const Spacer(),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+              ),
+            ),
           ),
         ],
       ),

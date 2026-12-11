@@ -4,9 +4,10 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// An original animated scene for the bottom of the login screen: a delivery
-/// scooter riding on, with parallax buildings, a scrolling road and spinning
-/// wheels. One orchestrated motion moment — the rest of the app stays still.
+/// An original animated scene for the bottom of the login screen: a collection
+/// van carrying oil drums, driving on, with parallax buildings, a scrolling
+/// road and spinning wheels. One orchestrated motion moment — the rest of the
+/// app stays still.
 class LogisticsScene extends StatefulWidget {
   const LogisticsScene({super.key, this.height = 200});
 
@@ -72,18 +73,17 @@ class _ScenePainter extends CustomPainter {
     _drawBuildings(canvas, size, groundY);
     _drawRoad(canvas, size, groundY);
 
-    // Scooter: bob up and down, wheels spin.
-    final bob = math.sin(t * twoPi * 3) * 2.0;
+    // Van: bob up and down, wheels spin.
+    final bob = math.sin(t * twoPi * 3) * 1.6;
     final base = Offset(size.width * 0.5, groundY - bob);
     final wheelRot = t * twoPi * 6; // 6 full turns per loop → seamless
-    _drawScooter(canvas, base, wheelRot, t);
+    _drawVan(canvas, base, wheelRot, t);
   }
 
   void _drawBuildings(Canvas canvas, Size size, double groundY) {
     final offset = (t * size.width * 0.5) % 120;
     final far = Paint()..color = AppColors.ink.withValues(alpha: 0.06);
     final near = Paint()..color = AppColors.ink.withValues(alpha: 0.10);
-    // heights pattern, repeated across the width (+ a wrap-around copy)
     const heights = [56.0, 84.0, 44.0, 72.0, 60.0, 90.0, 50.0];
     const spacing = 60.0;
     for (int pass = 0; pass < 2; pass++) {
@@ -124,123 +124,156 @@ class _ScenePainter extends CustomPainter {
     }
   }
 
-  void _drawScooter(Canvas canvas, Offset base, double wheelRot, double t) {
+  void _drawVan(Canvas canvas, Offset base, double wheelRot, double t) {
     canvas.save();
     canvas.translate(base.dx, base.dy);
 
+    const oil = Color(0xFFBE8A2E); // used-oil amber
+    const oilDark = Color(0xFF8A5E12);
+    const oilLid = Color(0xFFE0B257);
+    const glass = Color(0xFFBFD4E8);
+
     // Soft ground shadow.
     canvas.drawOval(
-      Rect.fromCenter(center: const Offset(0, 2), width: 108, height: 14),
+      Rect.fromCenter(center: const Offset(0, 2), width: 120, height: 14),
       Paint()..color = AppColors.ink.withValues(alpha: 0.10),
     );
 
-    // Speed lines behind the scooter, length pulsing.
+    // Exhaust puffs trailing behind, rising and fading.
+    for (int i = 0; i < 3; i++) {
+      final phase = (t * 3 + i * 0.33) % 1.0;
+      final px = -46 - phase * 26;
+      final py = -16 - phase * 10;
+      final r = 2.5 + phase * 4;
+      canvas.drawCircle(
+        Offset(px, py),
+        r,
+        Paint()
+          ..color = AppColors.muted.withValues(alpha: 0.22 * (1 - phase)),
+      );
+    }
+
+    // Speed lines behind the van.
     final pulse = 0.5 + 0.5 * math.sin(t * math.pi * 2 * 2);
     final speedPaint = Paint()
-      ..color = AppColors.brand.withValues(alpha: 0.35)
+      ..color = AppColors.brand.withValues(alpha: 0.30)
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round;
     for (int i = 0; i < 3; i++) {
-      final ly = -14.0 - i * 10;
-      final len = 14 + pulse * 10;
+      final ly = -22.0 - i * 9;
+      final len = 12 + pulse * 10;
       canvas.drawLine(
-          Offset(-52 - i * 6, ly), Offset(-52 - i * 6 - len, ly), speedPaint);
+          Offset(-58 - i * 6, ly), Offset(-58 - i * 6 - len, ly), speedPaint);
     }
 
-    const rearWheel = Offset(-30, -16);
-    const frontWheel = Offset(32, -16);
-    const wheelR = 16.0;
-    _drawWheel(canvas, rearWheel, wheelR, wheelRot);
-    _drawWheel(canvas, frontWheel, wheelR, wheelRot);
+    // Wheels (drawn first so the body sits over their tops).
+    const wheelR = 12.0;
+    _drawWheel(canvas, const Offset(-28, -12), wheelR, wheelRot);
+    _drawWheel(canvas, const Offset(28, -12), wheelR, wheelRot);
 
-    // Scooter body (single smooth orange silhouette).
-    final body = Path()
-      ..moveTo(-44, -14)
-      ..cubicTo(-48, -30, -30, -34, -16, -30)
-      ..lineTo(-4, -30)
-      ..cubicTo(6, -30, 8, -22, 16, -20)
-      ..lineTo(24, -18)
-      ..cubicTo(30, -18, 30, -26, 34, -34)
-      ..cubicTo(38, -40, 44, -40, 44, -34)
-      ..cubicTo(44, -26, 38, -18, 32, -12)
-      ..lineTo(16, -10)
-      ..cubicTo(-6, -8, -30, -8, -44, -14)
-      ..close();
-    canvas.drawPath(body, Paint()..color = AppColors.brand);
-
-    // Seat.
+    // Van body.
+    final body = RRect.fromRectAndRadius(
+        const Rect.fromLTRB(-44, -40, 44, -14), const Radius.circular(7));
+    canvas.drawRRect(body, Paint()..color = AppColors.brand);
+    // lower trim band
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-          const Rect.fromLTRB(-22, -34, -2, -29), const Radius.circular(3)),
-      Paint()..color = const Color(0xFF2A2F45),
+          const Rect.fromLTRB(-44, -20, 44, -14), const Radius.circular(4)),
+      Paint()..color = AppColors.brandDeep,
     );
 
-    // Delivery box on the back, with a small logo square.
+    // Windshield + side window (front is to the right).
+    final windshield = Path()
+      ..moveTo(40, -38)
+      ..lineTo(40, -26)
+      ..lineTo(26, -26)
+      ..lineTo(26, -38)
+      ..close();
+    canvas.drawPath(windshield, Paint()..color = glass);
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-          const Rect.fromLTRB(-48, -54, -22, -32), const Radius.circular(5)),
+          const Rect.fromLTRB(8, -37, 22, -27), const Radius.circular(2)),
+      Paint()..color = glass,
+    );
+
+    // Company panel on the cargo side with a drop mark.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          const Rect.fromLTRB(-38, -34, -6, -22), const Radius.circular(4)),
       Paint()..color = AppColors.ink,
     );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-          const Rect.fromLTRB(-40, -48, -30, -38), const Radius.circular(2)),
-      Paint()..color = AppColors.brand,
-    );
-
-    // Rider: leaning torso, helmet, arm to the handlebar.
-    canvas.save();
-    canvas.translate(-2, -30);
-    canvas.rotate(-0.32);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-          const Rect.fromLTRB(-7, -24, 7, 2), const Radius.circular(7)),
-      Paint()..color = const Color(0xFF2A2F45),
-    );
-    canvas.restore();
-
-    // Arm.
-    canvas.drawLine(
-      const Offset(6, -34),
-      const Offset(30, -30),
-      Paint()
-        ..color = const Color(0xFF2A2F45)
-        ..strokeWidth = 5
-        ..strokeCap = StrokeCap.round,
-    );
-
-    // Helmet + visor.
-    const head = Offset(10, -50);
-    canvas.drawCircle(head, 8, Paint()..color = AppColors.brand);
-    final visor = Path()
-      ..moveTo(head.dx + 2, head.dy - 2)
-      ..lineTo(head.dx + 9, head.dy)
-      ..lineTo(head.dx + 8, head.dy + 4)
-      ..lineTo(head.dx + 2, head.dy + 3)
-      ..close();
-    canvas.drawPath(visor, Paint()..color = const Color(0xFF2A2F45));
-
-    // Handlebar grip.
-    canvas.drawLine(
-      const Offset(30, -34),
-      const Offset(37, -40),
-      Paint()
-        ..color = const Color(0xFF2A2F45)
-        ..strokeWidth = 4
-        ..strokeCap = StrokeCap.round,
-    );
+    canvas.drawCircle(const Offset(-30, -28), 3.4, Paint()..color = oilLid);
 
     // Headlight + faint beam.
     canvas.drawCircle(
-        const Offset(43, -30), 3.2, Paint()..color = const Color(0xFFFFE08A));
+        const Offset(42, -18), 2.6, Paint()..color = const Color(0xFFFFE08A));
     final beam = Path()
-      ..moveTo(45, -32)
-      ..lineTo(78, -24)
-      ..lineTo(78, -38)
+      ..moveTo(44, -20)
+      ..lineTo(74, -14)
+      ..lineTo(74, -24)
       ..close();
     canvas.drawPath(
-        beam, Paint()..color = const Color(0xFFFFE08A).withValues(alpha: 0.18));
+        beam, Paint()..color = const Color(0xFFFFE08A).withValues(alpha: 0.16));
+
+    // Roof rack bar.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          const Rect.fromLTRB(-34, -42, 24, -39), const Radius.circular(2)),
+      Paint()..color = const Color(0xFF2A2F45),
+    );
+
+    // Oil drums standing on the roof.
+    const drumX = [-24.0, -2.0, 18.0];
+    for (int i = 0; i < drumX.length; i++) {
+      final jiggle = math.sin(t * math.pi * 2 * 3 + i * 1.1) * 1.0;
+      _drawDrum(canvas, Offset(drumX[i], -41 + jiggle), oil, oilDark, oilLid);
+    }
 
     canvas.restore();
+  }
+
+  /// Draws an upright oil drum whose base sits at [baseCenter].
+  void _drawDrum(
+    Canvas canvas,
+    Offset baseCenter,
+    Color body,
+    Color band,
+    Color lid,
+  ) {
+    const w = 13.0;
+    const h = 19.0;
+    final left = baseCenter.dx - w / 2;
+    final right = baseCenter.dx + w / 2;
+    final bottom = baseCenter.dy;
+    final top = baseCenter.dy - h;
+
+    // Body.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromLTRB(left, top, right, bottom), const Radius.circular(2)),
+      Paint()..color = body,
+    );
+    // Band rings.
+    final bandPaint = Paint()
+      ..color = band
+      ..strokeWidth = 2;
+    canvas.drawLine(
+        Offset(left, top + h * 0.35), Offset(right, top + h * 0.35), bandPaint);
+    canvas.drawLine(
+        Offset(left, top + h * 0.65), Offset(right, top + h * 0.65), bandPaint);
+    // Highlight.
+    canvas.drawLine(
+      Offset(left + 2, top + 3),
+      Offset(left + 2, bottom - 3),
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.22)
+        ..strokeWidth = 1.5,
+    );
+    // Lid.
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(baseCenter.dx, top), width: w, height: 5),
+      Paint()..color = lid,
+    );
   }
 
   void _drawWheel(Canvas canvas, Offset c, double r, double rot) {

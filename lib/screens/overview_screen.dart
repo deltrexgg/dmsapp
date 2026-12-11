@@ -29,7 +29,7 @@ class OverviewScreen extends StatelessWidget {
               const BrandMark(compact: true),
               const Spacer(),
               _IconButton(
-                icon: Icons.notifications_none_rounded,
+                icon: Icons.notifications_none,
                 onTap: () {},
               ),
             ],
@@ -46,7 +46,7 @@ class OverviewScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Good afternoon, ${DemoData.riderName}. Here’s your route.',
+            'Good afternoon, ${DemoData.riderName}. Here’s your collection route.',
             style: const TextStyle(fontSize: 14.5, color: AppColors.muted),
           ),
           const SizedBox(height: 20),
@@ -58,7 +58,7 @@ class OverviewScreen extends StatelessWidget {
                 child: StatTile(
                   value: '$collected',
                   label: 'Collected',
-                  icon: Icons.check_circle_outline_rounded,
+                  icon: Icons.check_circle_outline,
                   accent: AppColors.mint,
                 ),
               ),
@@ -122,9 +122,9 @@ class OverviewScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     MiniStat(
-                      value: '${DemoData.totalOrders}',
-                      label: 'Orders',
-                      icon: Icons.inventory_2_outlined,
+                      value: '${DemoData.totalLitres.toStringAsFixed(0)} L',
+                      label: 'Oil',
+                      icon: Icons.water_drop_outlined,
                     ),
                     MiniStat(
                       value:
@@ -147,7 +147,7 @@ class OverviewScreen extends StatelessWidget {
           Row(
             children: [
               const Text(
-                'Pickups',
+                'Collections',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,

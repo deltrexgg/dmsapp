@@ -77,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     obscureText: _obscure,
                     decoration: InputDecoration(
                       hintText: 'Enter your password',
-                      prefixIcon: const Icon(Icons.lock_outline_rounded,
+                      prefixIcon: const Icon(Icons.lock_outline,
                           color: AppColors.muted, size: 20),
                       suffixIcon: IconButton(
                         onPressed: () => setState(() => _obscure = !_obscure),

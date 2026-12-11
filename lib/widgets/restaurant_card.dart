@@ -66,24 +66,36 @@ class RestaurantCard extends StatelessWidget {
                     const SizedBox(height: 10),
                     Row(
                       children: [
+                        const Icon(Icons.water_drop_outlined,
+                            size: 15, color: AppColors.muted),
+                        const SizedBox(width: 5),
+                        Text(
+                          r.litresLabel,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
                         const Icon(Icons.inventory_2_outlined,
                             size: 15, color: AppColors.muted),
                         const SizedBox(width: 5),
                         Text(
-                          '${r.orders} orders',
+                          '${r.containers} cans',
                           style: const TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.w600,
                             color: AppColors.ink,
                           ),
                         ),
-                        const SizedBox(width: 14),
+                        const SizedBox(width: 12),
                         const Icon(Icons.schedule_rounded,
                             size: 15, color: AppColors.muted),
                         const SizedBox(width: 5),
                         Expanded(
                           child: Text(
-                            r.time,
+                            r.shortTime,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
